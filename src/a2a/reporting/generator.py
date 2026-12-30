@@ -51,7 +51,8 @@ class ReportGenerator:
 
     def _load_summary(self) -> dict[str, Any]:
         if self._summary_path.exists():
-            return json.loads(self._summary_path.read_text(encoding="utf-8"))
+            summary: dict[str, Any] = json.loads(self._summary_path.read_text(encoding="utf-8"))
+            return summary
         return {}
 
     def _render(self, records: list[dict[str, Any]], summary: dict[str, Any]) -> str:
@@ -94,27 +95,29 @@ class ReportGenerator:
         costs = [r.get("total_cost_usd", 0.0) for r in records]
         latencies = [r.get("total_latency_ms", 0.0) for r in records]
 
-        charts_data = json.dumps({
-            "outcomes": dict(outcomes),
-            "variant_buy_rates": variant_buy_rates,
-            "archetype_buy_rates": archetype_buy_rates,
-            "avg_turns_by_outcome": avg_turns,
-            "costs": costs,
-            "latencies": latencies,
-        })
+        charts_data = json.dumps(
+            {
+                "outcomes": dict(outcomes),
+                "variant_buy_rates": variant_buy_rates,
+                "archetype_buy_rates": archetype_buy_rates,
+                "avg_turns_by_outcome": avg_turns,
+                "costs": costs,
+                "latencies": latencies,
+            }
+        )
 
         # Sample dyad traces (first 5)
         records[:5]
         dyad_rows = "".join(
-            f"""<tr class="{'bg-green-950' if d.get('outcome') == 'buy' else 'bg-neutral-900'}">
-  <td class="px-3 py-2 font-mono text-xs">{d.get('dyad_id','')}</td>
-  <td class="px-3 py-2 text-xs">{d.get('buyer_archetype','')}</td>
-  <td class="px-3 py-2 text-xs">{d.get('funnel_variant','')}</td>
-  <td class="px-3 py-2 font-bold {'text-green-400' if d.get('outcome') == 'buy' else 'text-red-400'}">{d.get('outcome','')}</td>
-  <td class="px-3 py-2 text-xs">${d.get('agreed_price_usd') or '—'}</td>
-  <td class="px-3 py-2 text-xs">{d.get('negotiation_turns_used',0)}</td>
-  <td class="px-3 py-2 text-xs">${d.get('total_cost_usd',0):.5f}</td>
-  <td class="px-3 py-2 text-xs">{d.get('total_latency_ms',0):.0f}ms</td>
+            f"""<tr class="{"bg-green-950" if d.get("outcome") == "buy" else "bg-neutral-900"}">
+  <td class="px-3 py-2 font-mono text-xs">{d.get("dyad_id", "")}</td>
+  <td class="px-3 py-2 text-xs">{d.get("buyer_archetype", "")}</td>
+  <td class="px-3 py-2 text-xs">{d.get("funnel_variant", "")}</td>
+  <td class="px-3 py-2 font-bold {"text-green-400" if d.get("outcome") == "buy" else "text-red-400"}">{d.get("outcome", "")}</td>
+  <td class="px-3 py-2 text-xs">${d.get("agreed_price_usd") or "—"}</td>
+  <td class="px-3 py-2 text-xs">{d.get("negotiation_turns_used", 0)}</td>
+  <td class="px-3 py-2 text-xs">${d.get("total_cost_usd", 0):.5f}</td>
+  <td class="px-3 py-2 text-xs">{d.get("total_latency_ms", 0):.0f}ms</td>
 </tr>"""
             for d in records[:20]
         )
@@ -126,11 +129,11 @@ class ReportGenerator:
             jb = d["judge_score"].get("buyer", {})
             js = d["judge_score"].get("seller", {})
             judge_rows += f"""<tr class="border-b border-neutral-800">
-  <td class="px-3 py-2 font-mono text-xs">{d.get('dyad_id','')}</td>
-  <td class="px-3 py-2 text-xs">{d.get('outcome','')}</td>
-  <td class="px-3 py-2 text-center">{jb.get('total', '—')}</td>
-  <td class="px-3 py-2 text-center">{js.get('total', '—')}</td>
-  <td class="px-3 py-2 text-xs text-neutral-400">{jb.get('notes', '')[:80]}</td>
+  <td class="px-3 py-2 font-mono text-xs">{d.get("dyad_id", "")}</td>
+  <td class="px-3 py-2 text-xs">{d.get("outcome", "")}</td>
+  <td class="px-3 py-2 text-center">{jb.get("total", "—")}</td>
+  <td class="px-3 py-2 text-center">{js.get("total", "—")}</td>
+  <td class="px-3 py-2 text-xs text-neutral-400">{jb.get("notes", "")[:80]}</td>
 </tr>"""
 
         return f"""<!DOCTYPE html>
@@ -154,7 +157,7 @@ class ReportGenerator:
   <div class="mb-10">
     <div class="text-xs text-neutral-500 uppercase tracking-widest mb-2">a2a experiment report</div>
     <h1 class="text-3xl font-bold mb-1">{slug}</h1>
-    <p class="text-neutral-400 text-sm">{product_type.replace('_',' ').title()} · {total_dyads} dyads</p>
+    <p class="text-neutral-400 text-sm">{product_type.replace("_", " ").title()} · {total_dyads} dyads</p>
   </div>
 
   <!-- KPI row -->
@@ -224,7 +227,8 @@ class ReportGenerator:
   </div>
 
   <!-- Judge scores -->
-  {f'''<div class="bg-neutral-900 rounded-xl p-5 mb-8">
+  {
+            f'''<div class="bg-neutral-900 rounded-xl p-5 mb-8">
     <h2 class="text-sm font-semibold text-neutral-300 mb-3">Judge LLM rationale scores</h2>
     <div class="overflow-x-auto">
       <table class="w-full text-sm">
@@ -240,7 +244,10 @@ class ReportGenerator:
         <tbody>{judge_rows}</tbody>
       </table>
     </div>
-  </div>''' if judge_rows else ''}
+  </div>'''
+            if judge_rows
+            else ""
+        }
 
   <!-- Footer -->
   <div class="text-neutral-600 text-xs text-center pt-6 border-t border-neutral-800">

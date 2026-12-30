@@ -29,8 +29,14 @@ class MockA2ASellerAgent:
             description="Autonomous sales agent for ObserveOps — the observability platform for engineering teams.",
             url="https://api.observeops.example/a2a",
             skills=[
-                A2ASkill(id="product-discovery", name="Product Discovery", description="Search and compare ObserveOps plans"),
-                A2ASkill(id="pricing-negotiation", name="Pricing Negotiation", description="Negotiate pricing within authorised bounds"),
+                A2ASkill(
+                    id="product-discovery", name="Product Discovery", description="Search and compare ObserveOps plans"
+                ),
+                A2ASkill(
+                    id="pricing-negotiation",
+                    name="Pricing Negotiation",
+                    description="Negotiate pricing within authorised bounds",
+                ),
                 A2ASkill(id="checkout", name="Checkout", description="Initiate a purchase and return an order ID"),
             ],
         )
@@ -51,7 +57,7 @@ class MockA2ASellerAgent:
         content = task.messages[-1].parts[0].get("content", "")
 
         if "find" in content.lower() or "search" in content.lower():
-            artifact = {
+            artifact: dict[str, Any] = {
                 "type": "product_recommendation",
                 "products": [{"name": "ObserveOps Pro", "tier": "Pro", "price_usd": 299.0, "match_score": 0.92}],
             }

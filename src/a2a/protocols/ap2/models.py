@@ -14,7 +14,9 @@ class AP2Mandate(BaseModel):
     agent_id: str = Field(description="Public key fingerprint or UUID of the agent")
     principal_id: str = Field(description="Identifier of the authorising principal")
     scope_categories: list[str] = Field(description="Allowed product categories, e.g. ['saas', 'subscription']")
-    allowed_vendors: list[str] | None = Field(default=None, description="Explicit allow-list; null = any vendor in scope")
+    allowed_vendors: list[str] | None = Field(
+        default=None, description="Explicit allow-list; null = any vendor in scope"
+    )
     max_transaction_usd: float = Field(description="Per-transaction spend ceiling")
     max_daily_usd: float = Field(description="Daily aggregate spend ceiling")
     max_monthly_usd: float = Field(description="Monthly aggregate spend ceiling")

@@ -48,9 +48,7 @@ class MockX402Server:
             return 402, X402Response(status="amount_insufficient")
         return 200, X402Response(
             status="ok",
-            resource={
-                "products": [{"id": "observeops-pro", "name": "ObserveOps Pro", "price_usd": 299.0}]
-            },
+            resource={"products": [{"id": "observeops-pro", "name": "ObserveOps Pro", "price_usd": 299.0}]},
         )
 
     def post_checkout(self, payment_proof: X402PaymentProof | None = None) -> tuple[int, X402Response]:
@@ -108,7 +106,9 @@ def run(output_path: Path | None = None) -> dict[str, Any]:
     )
     status, resp = server.post_checkout(checkout_proof)
     order = resp.resource or {}
-    steps.append(f"POST /checkout (with X-Payment ${server.CHECKOUT_PRICE.amount}) → {status} — {order.get('status','?')}")
+    steps.append(
+        f"POST /checkout (with X-Payment ${server.CHECKOUT_PRICE.amount}) → {status} — {order.get('status', '?')}"
+    )
 
     latency_ms = round((time.perf_counter() - t0) * 1000, 1)
     record: dict[str, Any] = {

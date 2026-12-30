@@ -23,9 +23,7 @@ class A2AAgentCard(BaseModel):
     description: str
     url: str
     version: str = Field(default="1.0")
-    capabilities: dict[str, bool] = Field(
-        default_factory=lambda: {"streaming": True, "push_notifications": False}
-    )
+    capabilities: dict[str, bool] = Field(default_factory=lambda: {"streaming": True, "push_notifications": False})
     skills: list[A2ASkill] = Field(default_factory=list)
     default_input_mode: str = "text"
     default_output_mode: str = "data"

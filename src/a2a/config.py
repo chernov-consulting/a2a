@@ -36,9 +36,7 @@ class SimulationConfig(BaseSettings):
     seed: int = Field(default=42)
     dyads_per_cell: int = Field(default=30, ge=1)
     max_negotiation_turns: int = Field(default=3, ge=1, le=10)
-    autonomy: Literal["full_auto", "checkpoint_at_decision", "audit_each_step"] = Field(
-        default="full_auto"
-    )
+    autonomy: Literal["full_auto", "checkpoint_at_decision", "audit_each_step"] = Field(default="full_auto")
 
 
 class CatalogConfig(BaseSettings):

@@ -11,7 +11,7 @@
 cp .env.example .env
 # Edit .env with your OPENAI_API_KEY and ANTHROPIC_API_KEY
 
-# Run the experiment (540 dyads, ~$2–5 estimated LLM cost)
+# Run the experiment (270 dyads)
 uv run a2a sim --experiment experiments/2026-05-saas-subscription/config.yaml
 
 # Generate the HTML report

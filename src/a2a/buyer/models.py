@@ -22,9 +22,9 @@ class BuyerArchetype(StrEnum):
 class MandateContext(StrEnum):
     """How richly the buyer's context is assembled."""
 
-    TERSE_JSON = "terse_json"              # Short structured brief
-    FULL_TRANSCRIPT = "full_transcript"    # Full conversation transcript as context
-    ANNOTATED_BRIEF = "annotated_brief"    # Mid-length with inline rationale
+    TERSE_JSON = "terse_json"  # Short structured brief
+    FULL_TRANSCRIPT = "full_transcript"  # Full conversation transcript as context
+    ANNOTATED_BRIEF = "annotated_brief"  # Mid-length with inline rationale
 
 
 class Mandate(BaseModel):
@@ -71,11 +71,11 @@ Your archetype: {self.archetype.value}
 
 Budget: up to ${self.budget_usd:.2f} (absolute maximum — never exceed this)
 Required features (must-have):
-{features or '  (none specified)'}
+{features or "  (none specified)"}
 Preferred features (nice-to-have):
-{preferred or '  (none specified)'}
+{preferred or "  (none specified)"}
 Deal-breakers (walk away if present):
-{deal_breakers or '  (none specified)'}
+{deal_breakers or "  (none specified)"}
 
 Negotiation rules:
 - Maximum {self.max_negotiation_turns} negotiation turns. If no deal by turn {self.max_negotiation_turns}, walk away.
@@ -102,6 +102,7 @@ class BuyerDecision(BaseModel):
 
 
 # ── Pre-built mandates for v0.1 ─────────────────────────────────────────────
+
 
 def price_optimiser_mandate(budget: float = 250.0) -> Mandate:
     return Mandate(

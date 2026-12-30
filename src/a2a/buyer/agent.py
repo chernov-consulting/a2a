@@ -77,8 +77,7 @@ class BuyingAgent:
                 f"You are evaluating the following product offering. "
                 f"Assess it against your mandate, then respond to the seller.\n\n"
                 f"Product information:\n{product_brief}\n\n"
-                f"Seller's opening message:\n"
-                + "\n".join(m["content"] for m in seller_messages),
+                f"Seller's opening message:\n" + "\n".join(m["content"] for m in seller_messages),
             ),
         ]
 
@@ -99,7 +98,9 @@ class BuyingAgent:
 
             # Check for terminal signals in the response
             lower = buyer_response.lower()
-            if any(signal in lower for signal in ["i accept", "we accept", "deal", "agreed", "i'll take", "i will take"]):
+            if any(
+                signal in lower for signal in ["i accept", "we accept", "deal", "agreed", "i'll take", "i will take"]
+            ):
                 decision = self._make_decision("buy", buyer_response, catalog, turn + 1)
                 return decision, history
 
@@ -166,15 +167,15 @@ class BuyingAgent:
                 ),
                 Message(
                     "user",
-                    f"Buyer's response: {response[:1000]}\n\n"
-                    f"Product: {catalog.product.name}",
+                    f"Buyer's response: {response[:1000]}\n\nProduct: {catalog.product.name}",
                 ),
             ],
             metadata={"step": "buyer_rationale"},
         )
         self._records.append(record)
         try:
-            return json.loads(record.response)
+            rationale: dict[str, Any] = json.loads(record.response)
+            return rationale
         except json.JSONDecodeError:
             return {"raw": record.response[:500]}
 

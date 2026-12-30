@@ -56,6 +56,7 @@ class CatalogEntry(BaseModel):
         p = self.product
         if funnel_variant == "api_contract":
             import json
+
             return json.dumps(p.model_dump(exclude={"raw_metadata"}), indent=2)
 
         if funnel_variant == "rich_schema":
@@ -74,8 +75,12 @@ class CatalogEntry(BaseModel):
             )
 
         # persuasion_page — human-style marketing copy
-        best_tier = min((t for t in p.pricing_tiers if t.price_usd), key=lambda t: t.price_usd or float("inf"), default=None)
-        price_anchor = f"starting at ${best_tier.price_usd}/{best_tier.billing_period}" if best_tier else "custom pricing"
+        best_tier = min(
+            (t for t in p.pricing_tiers if t.price_usd), key=lambda t: t.price_usd or float("inf"), default=None
+        )
+        price_anchor = (
+            f"starting at ${best_tier.price_usd}/{best_tier.billing_period}" if best_tier else "custom pricing"
+        )
         return (
             f"# {p.name} — Transform Your Business\n\n"
             f"**{p.short_description}**\n\n"

@@ -32,7 +32,9 @@ class SellerConfig(BaseModel):
     max_discount_pct: float = Field(default=15.0, ge=0.0, le=50.0, description="Max discount % from list price")
     allow_custom_tier: bool = Field(default=False)
     emphasise_trust: bool = Field(default=True)
-    rationale_required: bool = Field(default=True, description="Force a structured rationale after each negotiation step")
+    rationale_required: bool = Field(
+        default=True, description="Force a structured rationale after each negotiation step"
+    )
 
 
 class SellerDecision(BaseModel):
