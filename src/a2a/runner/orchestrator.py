@@ -169,14 +169,16 @@ class Orchestrator:
         t1 = time.perf_counter()
         seller_opening = seller.open()
         opening_records = seller.llm_records[-1:]
-        funnel_steps.append(FunnelStep(
-            name="discovery",
-            reached=True,
-            latency_ms=(time.perf_counter() - t1) * 1000,
-            tokens_in=sum(r.tokens_in for r in opening_records),
-            tokens_out=sum(r.tokens_out for r in opening_records),
-            cost_usd=sum(r.cost_usd for r in opening_records),
-        ))
+        funnel_steps.append(
+            FunnelStep(
+                name="discovery",
+                reached=True,
+                latency_ms=(time.perf_counter() - t1) * 1000,
+                tokens_in=sum(r.tokens_in for r in opening_records),
+                tokens_out=sum(r.tokens_out for r in opening_records),
+                cost_usd=sum(r.cost_usd for r in opening_records),
+            )
+        )
         all_llm_records.extend(opening_records)
         conversation.extend(seller_opening)
 
@@ -189,24 +191,28 @@ class Orchestrator:
             max_turns=self.config.max_negotiation_turns,
         )
         eval_records = buyer.llm_records
-        funnel_steps.append(FunnelStep(
-            name="evaluation",
-            reached=True,
-            latency_ms=(time.perf_counter() - t2) * 1000,
-            tokens_in=sum(r.tokens_in for r in eval_records),
-            tokens_out=sum(r.tokens_out for r in eval_records),
-            cost_usd=sum(r.cost_usd for r in eval_records),
-        ))
+        funnel_steps.append(
+            FunnelStep(
+                name="evaluation",
+                reached=True,
+                latency_ms=(time.perf_counter() - t2) * 1000,
+                tokens_in=sum(r.tokens_in for r in eval_records),
+                tokens_out=sum(r.tokens_out for r in eval_records),
+                cost_usd=sum(r.cost_usd for r in eval_records),
+            )
+        )
         all_llm_records.extend(eval_records)
         conversation = updated_conversation
 
         # Negotiation step reached?
         turns_used = buyer_decision.negotiation_turns_used
-        funnel_steps.append(FunnelStep(
-            name="negotiation",
-            reached=turns_used > 0,
-            latency_ms=0.0,
-        ))
+        funnel_steps.append(
+            FunnelStep(
+                name="negotiation",
+                reached=turns_used > 0,
+                latency_ms=0.0,
+            )
+        )
 
         # Checkout reached?
         is_buy = buyer_decision.outcome == "buy"
@@ -217,9 +223,7 @@ class Orchestrator:
         judge_scores: dict[str, object] = {}
         judge_record = None
         if buyer_decision.rationale or buyer_decision.outcome in {"buy", "walk"}:
-            seller_last_rationale = (
-                seller.llm_records[-1].metadata if seller.llm_records else {}
-            )
+            seller_last_rationale = seller.llm_records[-1].metadata if seller.llm_records else {}
             mandate_summary = (
                 f"Archetype: {archetype}, Budget: ${mandate.budget_usd}, "
                 f"Required: {', '.join(mandate.required_features[:3])}"
@@ -294,7 +298,5 @@ class Orchestrator:
         }
         import json
 
-        (self.experiment_dir / "summary.json").write_text(
-            json.dumps(summary, indent=2), encoding="utf-8"
-        )
+        (self.experiment_dir / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
         log.info("experiment_complete", **summary)

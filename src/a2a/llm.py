@@ -143,7 +143,7 @@ class LLMClient:
             raise LLMError(f"LLM call failed ({resolved_model}): {exc}") from exc
 
         latency_ms = (time.perf_counter() - t0) * 1000
-        usage = response.usage  # type: ignore[union-attr]
+        usage = response.usage
         tokens_in = getattr(usage, "prompt_tokens", 0) or 0
         tokens_out = getattr(usage, "completion_tokens", 0) or 0
 
@@ -152,7 +152,7 @@ class LLMClient:
         except Exception:
             cost_usd = 0.0
 
-        text = response.choices[0].message.content or ""  # type: ignore[union-attr]
+        text = response.choices[0].message.content or ""
 
         record = LLMRecord(
             model=resolved_model,

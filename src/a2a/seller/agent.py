@@ -111,9 +111,7 @@ class SellingAgent:
             max_discount_pct=self.config.max_discount_pct,
         )
 
-        history_text = "\n".join(
-            f"[{m['role'].upper()}]: {m['content']}" for m in conversation_history[-6:]
-        )
+        history_text = "\n".join(f"[{m['role'].upper()}]: {m['content']}" for m in conversation_history[-6:])
 
         record = self._llm.complete(
             messages=[

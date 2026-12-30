@@ -22,7 +22,7 @@ from a2a.protocols.ucp.models import (
 class MockUCPMerchantFeed:
     """Minimal UCP merchant feed stub."""
 
-    PRODUCTS: list[UCPProduct] = [  # type: ignore[assignment]
+    PRODUCTS: list[UCPProduct] = [
         UCPProduct(
             id="observeops-pro",
             name="ObserveOps Pro",
@@ -49,7 +49,8 @@ class MockUCPMerchantFeed:
 
     def search(self, query: UCPSearchQuery) -> UCPSearchResponse:
         results = [
-            p for p in self.PRODUCTS
+            p
+            for p in self.PRODUCTS
             if (query.budget_max_usd is None or any(t.amount <= query.budget_max_usd for t in p.pricing))
             and all(f.lower() in " ".join(p.features).lower() for f in query.required_features[:2])
         ]
@@ -102,9 +103,7 @@ def run(output_path: Path | None = None) -> dict[str, Any]:
         checkout_resp = feed.native_checkout(checkout_req)
         steps.append(f"Native Checkout → order {checkout_resp.order_id}, status: {checkout_resp.status}")
     else:
-        checkout_resp = UCPNativeCheckoutResponse(
-            order_id="", status="failed", product_id="", final_price_usd=0.0
-        )
+        checkout_resp = UCPNativeCheckoutResponse(order_id="", status="failed", product_id="", final_price_usd=0.0)
 
     latency_ms = round((time.perf_counter() - t0) * 1000, 1)
     record: dict[str, Any] = {

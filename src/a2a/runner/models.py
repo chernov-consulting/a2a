@@ -23,15 +23,9 @@ class ExperimentConfig(BaseModel):
     buyer_model: str = Field(default="openai/gpt-4o")
     seller_model: str = Field(default="anthropic/claude-3-5-sonnet-20241022")
     judge_model: str = Field(default="openai/gpt-4o-mini")
-    buyer_archetypes: list[BuyerArchetype] = Field(
-        default_factory=lambda: list(BuyerArchetype)
-    )
-    funnel_variants: list[FunnelVariant] = Field(
-        default_factory=lambda: list(FunnelVariant)
-    )
-    mandate_contexts: list[MandateContext] = Field(
-        default_factory=lambda: [MandateContext.TERSE_JSON]
-    )
+    buyer_archetypes: list[BuyerArchetype] = Field(default_factory=lambda: list(BuyerArchetype))
+    funnel_variants: list[FunnelVariant] = Field(default_factory=lambda: list(FunnelVariant))
+    mandate_contexts: list[MandateContext] = Field(default_factory=lambda: [MandateContext.TERSE_JSON])
     autonomy: str = Field(default="full_auto")
 
 

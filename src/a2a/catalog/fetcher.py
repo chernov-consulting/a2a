@@ -144,9 +144,7 @@ class CatalogFetcher:
         except Exception as exc:
             raise CatalogError(f"Failed to read PDF {path}: {exc}") from exc
 
-    def _extract_product(
-        self, raw_text: str, source_urls: list[str]
-    ) -> tuple[ProductSchema, LLMRecord]:
+    def _extract_product(self, raw_text: str, source_urls: list[str]) -> tuple[ProductSchema, LLMRecord]:
         context_hint = f"Sources: {', '.join(source_urls[:3])}" if source_urls else ""
         user_prompt = f"{context_hint}\n\n{raw_text[:6000]}"
 
@@ -174,7 +172,7 @@ class CatalogFetcher:
 
 def _minimal_product_from_text(text: str, sources: list[str]) -> ProductSchema:
     """Fallback: build a minimal ProductSchema from raw text when LLM extraction fails."""
-    name = (sources[0].split("/")[-1].replace("-", " ").title() if sources else "Unknown Product")
+    name = sources[0].split("/")[-1].replace("-", " ").title() if sources else "Unknown Product"
     return ProductSchema(
         name=name[:64],
         category="saas",
@@ -184,6 +182,7 @@ def _minimal_product_from_text(text: str, sources: list[str]) -> ProductSchema:
 
 
 # ── Pre-built catalog entries for the v0.1 experiments ──────────────────────
+
 
 def saas_subscription_catalog() -> CatalogEntry:
     """Pre-built catalog for the B2B SaaS observability tier experiment."""

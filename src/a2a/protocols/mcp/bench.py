@@ -28,14 +28,14 @@ class MockMCPServer:
 
     def call(self, call: MCPToolCall) -> MCPToolResult:
         if call.tool_name == "search_products":
-            result = MCPSearchResult(
+            search = MCPSearchResult(
                 products=[
                     {"id": "observeops-pro", "name": "ObserveOps Pro", "tier": "Pro", "price_usd": 299.0},
                     {"id": "observeops-starter", "name": "ObserveOps Starter", "tier": "Starter", "price_usd": 49.0},
                 ],
                 total_found=2,
             )
-            return MCPToolResult(call_id=call.call_id, success=True, result=result.model_dump())
+            return MCPToolResult(call_id=call.call_id, success=True, result=search.model_dump())
 
         if call.tool_name == "get_pricing":
             return MCPToolResult(
@@ -52,7 +52,7 @@ class MockMCPServer:
             )
 
         if call.tool_name == "initiate_checkout":
-            result = MCPCheckoutResult(
+            checkout = MCPCheckoutResult(
                 order_id=str(uuid.uuid4())[:8],
                 product_id=call.parameters.get("product_id", ""),
                 tier=call.parameters.get("tier", ""),
@@ -60,9 +60,9 @@ class MockMCPServer:
                 status="confirmed",
                 next_steps="Invoice sent to billing@techcorp.example. Provisioning starts within 5 minutes.",
             )
-            return MCPToolResult(call_id=call.call_id, success=True, result=result.model_dump())
+            return MCPToolResult(call_id=call.call_id, success=True, result=checkout.model_dump())
 
-        return MCPToolResult(call_id=call.call_id, success=False, error=f"Unknown tool: {call.tool_name}")
+        return MCPToolResult(call_id=call.call_id, success=False, result={}, error=f"Unknown tool: {call.tool_name}")
 
 
 def run(output_path: Path | None = None) -> dict[str, Any]:
@@ -78,7 +78,11 @@ def run(output_path: Path | None = None) -> dict[str, Any]:
     # 2. Buyer searches for products
     search_call = MCPToolCall(
         tool_name="search_products",
-        parameters={"query": "observability platform", "max_budget_usd": 350.0, "required_features": ["metrics", "logs"]},
+        parameters={
+            "query": "observability platform",
+            "max_budget_usd": 350.0,
+            "required_features": ["metrics", "logs"],
+        },
         call_id=str(uuid.uuid4())[:8],
     )
     search_result = server.call(search_call)

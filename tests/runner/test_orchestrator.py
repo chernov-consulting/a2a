@@ -32,8 +32,8 @@ def _mock_record(response: str = '{"outcome": "buy", "key_factors": ["price"]}')
 
 BUY_RESPONSE = (
     "I accept this offer. The Pro tier at $299/month meets all our requirements. "
-    "[SELLER_RATIONALE] {\"action\": \"accept\", \"offered_price_usd\": 299.0, "
-    "\"offered_tier\": \"Pro\", \"reasoning\": \"meets mandate\"}"
+    '[SELLER_RATIONALE] {"action": "accept", "offered_price_usd": 299.0, '
+    '"offered_tier": "Pro", "reasoning": "meets mandate"}'
 )
 
 WALK_RESPONSE = "I walk away from this offer. The price exceeds our budget."
@@ -55,12 +55,11 @@ def minimal_config() -> ExperimentConfig:
     )
 
 
-def test_orchestrator_runs_correct_number_of_dyads(
-    tmp_path: Path, minimal_config: ExperimentConfig
-) -> None:
-    with patch("a2a.runner.orchestrator.get_client") as mock_get_client, \
-         patch("a2a.runner.orchestrator.JudgeLLM") as mock_judge_cls:
-
+def test_orchestrator_runs_correct_number_of_dyads(tmp_path: Path, minimal_config: ExperimentConfig) -> None:
+    with (
+        patch("a2a.runner.orchestrator.get_client") as mock_get_client,
+        patch("a2a.runner.orchestrator.JudgeLLM") as mock_judge_cls,
+    ):
         mock_client = MagicMock()
         mock_client.complete.side_effect = [
             _mock_record(BUY_RESPONSE),  # seller open
@@ -84,12 +83,11 @@ def test_orchestrator_runs_correct_number_of_dyads(
     assert len(ledger_lines) == 2
 
 
-def test_orchestrator_writes_summary(
-    tmp_path: Path, minimal_config: ExperimentConfig
-) -> None:
-    with patch("a2a.runner.orchestrator.get_client") as mock_get_client, \
-         patch("a2a.runner.orchestrator.JudgeLLM") as mock_judge_cls:
-
+def test_orchestrator_writes_summary(tmp_path: Path, minimal_config: ExperimentConfig) -> None:
+    with (
+        patch("a2a.runner.orchestrator.get_client") as mock_get_client,
+        patch("a2a.runner.orchestrator.JudgeLLM") as mock_judge_cls,
+    ):
         mock_client = MagicMock()
         mock_client.complete.return_value = _mock_record(BUY_RESPONSE)
         mock_get_client.return_value = mock_client
